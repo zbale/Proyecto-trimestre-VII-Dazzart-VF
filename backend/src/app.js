@@ -36,7 +36,10 @@ const createApp = () => {
 
         'http://172.31.72.190:3001', // IP privada - red local
 
-        'http://192.168.1.3:3001'  // Desarrollo local
+        'http://192.168.1.3:3001',  // Desarrollo local
+
+        'http://100.30.49.76'
+
       ];
       
       // Permitir requests sin origin (típico de APK nativa y Expo)
