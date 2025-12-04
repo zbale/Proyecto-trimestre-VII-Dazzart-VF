@@ -51,7 +51,7 @@ export default function ModalPedidoCancelado({
         <div 
           style={{
             fontSize: '3.5rem',
-            color: '#000',
+            color: '#2c3e50',
             marginBottom: '0.5rem'
           }}
         >
@@ -89,9 +89,9 @@ export default function ModalPedidoCancelado({
           onClick={onClose}
           style={{
             padding: '0.75rem 2rem',
-            background: '#000',
+            background: '#2c3e50',
             color: '#fff',
-            border: '2px solid #0084ff',
+            border: 'none',
             borderRadius: '6px',
             fontSize: '1rem',
             fontWeight: '600',
@@ -101,11 +101,11 @@ export default function ModalPedidoCancelado({
             marginTop: '0.5rem'
           }}
           onMouseEnter={(e) => {
-            e.target.style.background = '#1a1a1a';
+            e.target.style.background = '#1a252f';
             e.target.style.transform = 'translateY(-2px)';
           }}
           onMouseLeave={(e) => {
-            e.target.style.background = '#000';
+            e.target.style.background = '#2c3e50';
             e.target.style.transform = 'translateY(0)';
           }}
         >

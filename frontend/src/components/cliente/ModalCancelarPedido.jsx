@@ -24,7 +24,7 @@ export default function ModalCancelarPedido({
           gap: '1.5rem',
           alignItems: 'center',
           justifyContent: 'center',
-          borderTop: '4px solid #0084ff'
+          borderTop: '4px solid #2c3e50'
         }}
       >
         <button
@@ -54,7 +54,7 @@ export default function ModalCancelarPedido({
         <div 
           style={{
             fontSize: '3rem',
-            color: '#0084ff',
+            color: '#2c3e50',
             marginBottom: '0.5rem'
           }}
         >
@@ -136,7 +136,7 @@ export default function ModalCancelarPedido({
             style={{
               flex: 1,
               padding: '0.75rem 1.5rem',
-              background: '#0084ff',
+              background: '#2c3e50',
               color: '#fff',
               border: 'none',
               borderRadius: '6px',
@@ -148,12 +148,12 @@ export default function ModalCancelarPedido({
             }}
             onMouseEnter={(e) => {
               if (!isLoading) {
-                e.target.style.background = '#0073e6';
+                e.target.style.background = '#1a252f';
                 e.target.style.transform = 'translateY(-2px)';
               }
             }}
             onMouseLeave={(e) => {
-              e.target.style.background = '#0084ff';
+              e.target.style.background = '#2c3e50';
               e.target.style.transform = 'translateY(0)';
             }}
           >
