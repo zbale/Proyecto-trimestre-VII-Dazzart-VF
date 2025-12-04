@@ -51,7 +51,7 @@ export default function ModalPedidoCancelado({
         <div 
           style={{
             fontSize: '3.5rem',
-            color: '#0084ff',
+            color: '#000',
             marginBottom: '0.5rem'
           }}
         >
@@ -79,11 +79,8 @@ export default function ModalPedidoCancelado({
             lineHeight: '1.6'
           }}
         >
-          <p style={{ marginBottom: '0.5rem' }}>
+          <p style={{ marginBottom: 0 }}>
             El pedido <strong>#{pedidoId}</strong> ha sido cancelado correctamente.
-          </p>
-          <p style={{ marginBottom: 0, fontSize: '0.95rem', color: '#888' }}>
-            Tu dinero será reembolsado en los próximos días.
           </p>
         </div>
 
@@ -92,9 +89,9 @@ export default function ModalPedidoCancelado({
           onClick={onClose}
           style={{
             padding: '0.75rem 2rem',
-            background: '#0084ff',
+            background: '#000',
             color: '#fff',
-            border: 'none',
+            border: '2px solid #0084ff',
             borderRadius: '6px',
             fontSize: '1rem',
             fontWeight: '600',
@@ -104,11 +101,11 @@ export default function ModalPedidoCancelado({
             marginTop: '0.5rem'
           }}
           onMouseEnter={(e) => {
-            e.target.style.background = '#0073e6';
+            e.target.style.background = '#1a1a1a';
             e.target.style.transform = 'translateY(-2px)';
           }}
           onMouseLeave={(e) => {
-            e.target.style.background = '#0084ff';
+            e.target.style.background = '#000';
             e.target.style.transform = 'translateY(0)';
           }}
         >
