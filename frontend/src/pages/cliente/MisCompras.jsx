@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../../components/cliente/Header';
 import Footer from '../../components/cliente/Footer';
 import MenuLateral from '../../components/cliente/MenuLateral';
-// Carrito component filename is `carrito.jsx` (lowercase) so import with exact casing
 import Carrito from '../../components/cliente/carrito';
+import ModalCancelarPedido from '../../components/cliente/ModalCancelarPedido';
 
 export default function MisCompras() {
   const [compras, setCompras] = useState([]);
@@ -16,6 +16,9 @@ export default function MisCompras() {
   const [showMenu, setShowMenu] = useState(false);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [busqueda, setBusqueda] = useState('');
+  const [showModalCancelar, setShowModalCancelar] = useState(false);
+  const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
+  const [cargandoCancelacion, setCargandoCancelacion] = useState(false);
 
   const navigate = useNavigate();
 
@@ -35,7 +38,7 @@ export default function MisCompras() {
 
   const cargarCompras = () => {
     if (!usuario) return;
-      fetch(`/api/pedidos/usuario/${usuario.id_usuario}`)
+    fetch(`/api/pedidos/usuario/${usuario.id_usuario}`)
       .then(res => {
         if (!res.ok) throw new Error('Error al obtener las compras');
         return res.json();
@@ -54,17 +57,35 @@ export default function MisCompras() {
     cargarCompras();
   }, [usuario]);
 
-  const handleCancelar = async (id_factura) => {
-    const confirmacion = window.confirm('¿Estás seguro de cancelar el pedido?');
-    if (!confirmacion) return;
+  const handleAbrirModalCancelar = (id_factura) => {
+    setPedidoSeleccionado(id_factura);
+    setShowModalCancelar(true);
+  };
 
+  const handleConfirmarCancelacion = async () => {
+    if (!pedidoSeleccionado) return;
+
+    setCargandoCancelacion(true);
     try {
-        const res = await fetch(`/api/pedidos/cancelar/${id_factura}`, { method: 'PUT' });
-      if (!res.ok) throw new Error();
+      const res = await fetch(`/api/pedidos/cancelar/${pedidoSeleccionado}`, { method: 'PUT' });
+      if (!res.ok) throw new Error('Error al cancelar');
 
-      cargarCompras(); // Refrescar datos tras cancelación
-    } catch {
-      alert('Error al cancelar el pedido');
+      // Cerrar modal y refrescar datos
+      setShowModalCancelar(false);
+      setPedidoSeleccionado(null);
+      cargarCompras();
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Error al cancelar el pedido. Intenta de nuevo.');
+    } finally {
+      setCargandoCancelacion(false);
+    }
+  };
+
+  const handleCerrarModal = () => {
+    if (!cargandoCancelacion) {
+      setShowModalCancelar(false);
+      setPedidoSeleccionado(null);
     }
   };
 
@@ -154,7 +175,10 @@ export default function MisCompras() {
                         </td>
                         <td>
                           {pedido.estado === 'pendiente' ? (
-                            <button className="btn btn-danger btn-sm" onClick={() => handleCancelar(pedido.id_factura)}>
+                            <button 
+                              className="btn btn-danger btn-sm" 
+                              onClick={() => handleAbrirModalCancelar(pedido.id_factura)}
+                            >
                               Cancelar
                             </button>
                           ) : <span>-</span>}
@@ -174,6 +198,14 @@ export default function MisCompras() {
       {mostrarCarrito && usuario && (
         <Carrito id_usuario={usuario.id_usuario} onClose={() => setMostrarCarrito(false)} />
       )}
+
+      <ModalCancelarPedido
+        show={showModalCancelar}
+        pedidoId={pedidoSeleccionado}
+        onConfirm={handleConfirmarCancelacion}
+        onCancel={handleCerrarModal}
+        isLoading={cargandoCancelacion}
+      />
     </>
   );
 }
