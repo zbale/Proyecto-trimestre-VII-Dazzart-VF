@@ -7,6 +7,7 @@ import Footer from '../../components/cliente/Footer';
 import MenuLateral from '../../components/cliente/MenuLateral';
 import Carrito from '../../components/cliente/carrito';
 import ModalCancelarPedido from '../../components/cliente/ModalCancelarPedido';
+import ModalPedidoCancelado from '../../components/cliente/ModalPedidoCancelado';
 
 export default function MisCompras() {
   const [compras, setCompras] = useState([]);
@@ -19,6 +20,7 @@ export default function MisCompras() {
   const [showModalCancelar, setShowModalCancelar] = useState(false);
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
   const [cargandoCancelacion, setCargandoCancelacion] = useState(false);
+  const [showModalExito, setShowModalExito] = useState(false);
 
   const navigate = useNavigate();
 
@@ -70,23 +72,28 @@ export default function MisCompras() {
       const res = await fetch(`/api/pedidos/cancelar/${pedidoSeleccionado}`, { method: 'PUT' });
       if (!res.ok) throw new Error('Error al cancelar');
 
-      // Cerrar modal y refrescar datos
+      // Cerrar modal de confirmación y mostrar modal de éxito
       setShowModalCancelar(false);
-      setPedidoSeleccionado(null);
+      setShowModalExito(true);
       cargarCompras();
     } catch (error) {
       console.error('Error:', error);
       alert('Error al cancelar el pedido. Intenta de nuevo.');
+      setShowModalCancelar(false);
     } finally {
       setCargandoCancelacion(false);
     }
   };
-
   const handleCerrarModal = () => {
     if (!cargandoCancelacion) {
       setShowModalCancelar(false);
       setPedidoSeleccionado(null);
     }
+  };
+
+  const handleCerrarModalExito = () => {
+    setShowModalExito(false);
+    setPedidoSeleccionado(null);
   };
 
   const handleBuscar = () => {
@@ -205,6 +212,12 @@ export default function MisCompras() {
         onConfirm={handleConfirmarCancelacion}
         onCancel={handleCerrarModal}
         isLoading={cargandoCancelacion}
+      />
+
+      <ModalPedidoCancelado
+        show={showModalExito}
+        pedidoId={pedidoSeleccionado}
+        onClose={handleCerrarModalExito}
       />
     </>
   );

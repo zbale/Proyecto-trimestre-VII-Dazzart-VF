@@ -24,7 +24,7 @@ export default function ModalCancelarPedido({
           gap: '1.5rem',
           alignItems: 'center',
           justifyContent: 'center',
-          borderTop: '4px solid #dc3545'
+          borderTop: '4px solid #0084ff'
         }}
       >
         <button
@@ -54,7 +54,7 @@ export default function ModalCancelarPedido({
         <div 
           style={{
             fontSize: '3rem',
-            color: '#dc3545',
+            color: '#0084ff',
             marginBottom: '0.5rem'
           }}
         >
@@ -86,7 +86,7 @@ export default function ModalCancelarPedido({
             El pedido <strong>#{pedidoId}</strong> será cancelado.
           </p>
           <p style={{ marginBottom: 0, fontSize: '0.95rem', color: '#888' }}>
-            Esta acción no se puede deshacer. ¿Estás seguro de continuar?
+            ¿Estás seguro de continuar?
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function ModalCancelarPedido({
             style={{
               flex: 1,
               padding: '0.75rem 1.5rem',
-              background: '#dc3545',
+              background: '#0084ff',
               color: '#fff',
               border: 'none',
               borderRadius: '6px',
@@ -148,12 +148,12 @@ export default function ModalCancelarPedido({
             }}
             onMouseEnter={(e) => {
               if (!isLoading) {
-                e.target.style.background = '#c82333';
+                e.target.style.background = '#0073e6';
                 e.target.style.transform = 'translateY(-2px)';
               }
             }}
             onMouseLeave={(e) => {
-              e.target.style.background = '#dc3545';
+              e.target.style.background = '#0084ff';
               e.target.style.transform = 'translateY(0)';
             }}
           >
@@ -169,23 +169,6 @@ export default function ModalCancelarPedido({
               </>
             )}
           </button>
-        </div>
-
-        {/* Aviso adicional */}
-        <div 
-          style={{
-            background: '#fff3cd',
-            border: '1px solid #ffc107',
-            borderRadius: '4px',
-            padding: '0.75rem 1rem',
-            fontSize: '0.9rem',
-            color: '#856404',
-            width: '100%',
-            textAlign: 'center',
-            marginTop: '0.5rem'
-          }}
-        >
-          ℹ️ Se procesará inmediatamente
         </div>
       </div>
 
