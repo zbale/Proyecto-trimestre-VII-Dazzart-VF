@@ -172,10 +172,19 @@ export default function MisCompras() {
                         <td>${Number(pedido.total).toLocaleString("es-CO")}</td>
                         <td>
                           <span
-                            className={`badge bg-${
-                              pedido.estado === 'cancelado' ? 'danger' :
-                              pedido.estado === 'pendiente' ? 'warning text-dark' : 'success'
-                            }`}
+                            style={{
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '0.25rem',
+                              fontSize: '0.875rem',
+                              fontWeight: '500',
+                              display: 'inline-block',
+                              backgroundColor: 
+                                pedido.estado === 'cancelado' ? '#2c3e50' :
+                                pedido.estado === 'pendiente' ? '#ffc107' : '#28a745',
+                              color:
+                                pedido.estado === 'cancelado' ? '#fff' :
+                                pedido.estado === 'pendiente' ? '#000' : '#fff'
+                            }}
                           >
                             {pedido.estado}
                           </span>
@@ -183,8 +192,26 @@ export default function MisCompras() {
                         <td>
                           {pedido.estado === 'pendiente' ? (
                             <button 
-                              className="btn btn-danger btn-sm" 
+                              style={{
+                                padding: '0.375rem 0.75rem',
+                                background: '#2c3e50',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '0.25rem',
+                                fontSize: '0.875rem',
+                                fontWeight: '500',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease'
+                              }}
                               onClick={() => handleAbrirModalCancelar(pedido.id_factura)}
+                              onMouseEnter={(e) => {
+                                e.target.style.background = '#1a252f';
+                                e.target.style.transform = 'translateY(-1px)';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.target.style.background = '#2c3e50';
+                                e.target.style.transform = 'translateY(0)';
+                              }}
                             >
                               Cancelar
                             </button>
