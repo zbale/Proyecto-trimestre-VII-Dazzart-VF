@@ -137,7 +137,8 @@ exports.actualizarUsuario = async (req, res) => {
   const {
     nombre,
     nombre_usuario,
-    correo,
+    correo, // legacy name used in admin UI
+    correo_electronico, // accept both
     telefono,
     direccion,
     contrasena,
@@ -145,31 +146,42 @@ exports.actualizarUsuario = async (req, res) => {
   const { id } = req.params;
 
   try {
-    // 🔎 Verificar si el nombre_usuario ya existe en otro usuario
-    const [usuarioNombre] = await db.query(
-      "SELECT id_usuario FROM usuario WHERE nombre_usuario = ? AND id_usuario != ?",
-      [nombre_usuario, id]
-    );
+    // Usar el campo que venga para validaciones
+    const emailToCheck = correo_electronico ?? correo;
 
-    if (usuarioNombre.length > 0) {
-      return res
-        .status(400)
-        .json({ error: "El nombre de usuario ya está en uso." });
+    // Verificar unicidad solo si se envía el campo
+    if (nombre_usuario !== undefined) {
+      const [usuarioNombre] = await db.query(
+        "SELECT id_usuario FROM usuario WHERE nombre_usuario = ? AND id_usuario != ?",
+        [nombre_usuario, id]
+      );
+      if (usuarioNombre.length > 0) {
+        return res.status(400).json({ error: "El nombre de usuario ya está en uso." });
+      }
     }
 
-    // 🔎 Verificar si el correo ya existe en otro usuario
-    const [usuarioCorreo] = await db.query(
-      "SELECT id_usuario FROM usuario WHERE correo_electronico = ? AND id_usuario != ?",
-      [correo, id]
-    );
-
-    if (usuarioCorreo.length > 0) {
-      return res
-        .status(400)
-        .json({ error: "El correo electrónico ya está registrado." });
+    if (emailToCheck !== undefined) {
+      const [usuarioCorreo] = await db.query(
+        "SELECT id_usuario FROM usuario WHERE correo_electronico = ? AND id_usuario != ?",
+        [emailToCheck, id]
+      );
+      if (usuarioCorreo.length > 0) {
+        return res.status(400).json({ error: "El correo electrónico ya está registrado." });
+      }
     }
 
-    // 🔧 Actualizar datos básicos
+    // Obtener valores actuales para no sobrescribir con null/undefined
+    const [existingRows] = await db.query("SELECT * FROM usuario WHERE id_usuario = ?", [id]);
+    if (existingRows.length === 0) return res.status(404).json({ error: "Usuario no encontrado." });
+    const existing = existingRows[0];
+
+    // Si algún campo viene undefined, conservar el valor actual
+    const updatedNombre = nombre !== undefined ? nombre : existing.nombre;
+    const updatedNombreUsuario = nombre_usuario !== undefined ? nombre_usuario : existing.nombre_usuario;
+    const updatedCorreo = emailToCheck !== undefined ? emailToCheck : existing.correo_electronico;
+    const updatedTelefono = telefono !== undefined ? telefono : existing.telefono;
+    const updatedDireccion = direccion !== undefined ? direccion : existing.direccion;
+
     await db.query(
       `
       UPDATE usuario SET 
@@ -180,57 +192,59 @@ exports.actualizarUsuario = async (req, res) => {
         direccion = ?
       WHERE id_usuario = ?
       `,
-      [nombre, nombre_usuario, correo, telefono, direccion, id]
+      [updatedNombre, updatedNombreUsuario, updatedCorreo, updatedTelefono, updatedDireccion, id]
     );
 
-    // 🔐 Actualizar contraseña solo si se envió una nueva
     if (contrasena && contrasena.trim() !== "") {
       const hashedPassword = await bcrypt.hash(contrasena, 10);
-      await db.query(
-        "UPDATE usuario SET contrasena = ? WHERE id_usuario = ?",
-        [hashedPassword, id]
-      );
+      await db.query("UPDATE usuario SET contrasena = ? WHERE id_usuario = ?", [hashedPassword, id]);
     }
 
     res.json({ message: "Usuario actualizado correctamente." });
   } catch (error) {
     console.error("Error al actualizar usuario:", error);
-    res.status(500).json({
-      error: "Error interno del servidor al actualizar el usuario.",
-    });
+    res.status(500).json({ error: "Error interno del servidor al actualizar el usuario." });
   }
 };
 
 
 exports.cambiarEstadoUsuario = async (req, res) => {
   const { id } = req.params;
-  const { estado } = req.body;
+  let { estado } = req.body;
 
   try {
+    // normalizar estado a valores válidos para la BD
+    if (typeof estado === 'string') {
+      const l = estado.trim().toLowerCase();
+      if (l === 'activo' || l === 'inactivo') {
+        estado = l === 'activo' ? 'Activo' : 'Inactivo';
+      } else {
+        return res.status(400).json({ error: 'Estado inválido. Use "Activo" o "Inactivo".' });
+      }
+    } else {
+      return res.status(400).json({ error: 'Estado inválido.' });
+    }
+
     //  Verificar que el usuario exista
     const [rows] = await db.query(
       "SELECT id_usuario, correo_electronico FROM usuario WHERE id_usuario = ?",
       [id]
     );
-
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "Usuario no encontrado" });
-    }
+    if (rows.length === 0) return res.status(404).json({ error: "Usuario no encontrado" });
 
     const usuario = rows[0];
 
-    //  Bloquear si es el admin principal e intentan inactivarlo
+    // Bloquear si es el admin principal e intentan inactivarlo
     if (
       (usuario.id_usuario === 1 ||
         usuario.correo_electronico === "josecrack13113@gmail.com") &&
-      estado.toLowerCase() === "inactivo"
+      estado === "Inactivo"
     ) {
       return res.status(403).json({
         error: "No se puede desactivar al administrador principal",
       });
     }
 
-    //  Si pasa las validaciones  actualizar
     await db.query(
       "UPDATE usuario SET estado = ? WHERE id_usuario = ?",
       [estado, id]
@@ -239,9 +253,7 @@ exports.cambiarEstadoUsuario = async (req, res) => {
     res.json({ message: `Usuario ${estado}` });
   } catch (error) {
     console.error("Error al cambiar estado:", error);
-    res
-      .status(500)
-      .json({ error: "Error al cambiar el estado del usuario" });
+    res.status(500).json({ error: "Error al cambiar el estado del usuario" });
   }
 };
 

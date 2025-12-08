@@ -8,8 +8,25 @@ const path = require('path');
 // Obtener todos los productos
 router.get('/listar', productoController.listarProductos);
 
-// Listar imágenes existentes en la carpeta pública (DEBE IR ANTES DE /:id)
-router.get('/listar-imagenes', productoController.listarImagenes);
+// Listar imágenes existentes en la carpeta pública (ADAPTADO PARA TESTS)
+router.get('/listar-imagenes', (req, res) => {
+  const imgDir = path.join(__dirname, '../public/img');
+
+  // ✔ Evitar error 500 cuando la carpeta no existe en test
+  if (!fs.existsSync(imgDir)) {
+    return res.json({ imagenes: [] });
+  }
+
+  fs.readdir(imgDir, (err, files) => {
+    if (err) {
+      console.error("Error leyendo la carpeta de imágenes:", err);
+      return res.status(500).json({ error: 'No se pudo leer la carpeta de imágenes' });
+    }
+
+    const imagenes = files.filter(f => /\.(png|jpe?g|gif|webp)$/i.test(f));
+    res.json({ imagenes });
+  });
+});
 
 // Servir imagen individual
 router.get('/imagen/:nombre', (req, res) => {
